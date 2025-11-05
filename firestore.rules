@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Disallow all access to the root users collection
+    match /users/{userId}/{documents=**} {
+      allow read, write: if false;
+    }
+
+    // Allow users to manage their own prediction logs
+    match /users/{userId}/prediction_log/{docId} {
+      allow read, list: if request.auth.uid == userId;
+      allow create: if request.auth.uid == userId;
+      // Disallow updates and deletes for record immutability
+      allow update, delete: if false;
+    }
+  }
+}
